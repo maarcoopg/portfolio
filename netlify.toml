@@ -1,6 +1,12 @@
 [build]
   publish = "."
 
+# URLs limpias: cualquier ruta sin fichero propio sirve la página (el JS decide la vista)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

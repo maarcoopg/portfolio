@@ -17,7 +17,7 @@ const FOV = 40, CAMZ = 12;
 const slotsEl = $('#slots'), panel = $('#panel');
 PROJECTS.forEach((p, i) => {
   const b = document.createElement('a');
-  b.className = 'slot'; b.href = `#/${p.id}`; b.style.setProperty('--accent', p.accent);
+  b.className = 'slot'; b.href = `/${p.id}`; b.style.setProperty('--accent', p.accent);
   b.innerHTML = `<span class="slot-n">${String(i + 1).padStart(2, '0')}</span><span class="slot-t">${p.title}</span><span class="slot-k">${p.kind}</span>`;
   b.setAttribute('aria-label', `${p.title}: ${p.tagline}`);
   b.addEventListener('pointerenter', () => setHover(i));
@@ -39,9 +39,9 @@ function renderPanel(i) {
     <ul class="pn-stack" style="--i:6">${p.stack.map((s) => `<li>${s}</li>`).join('')}</ul>
     <div class="pn-links" style="--i:7">${p.links.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('') || '<span class="pn-private">Código en repositorio de equipo</span>'}</div>
     <nav class="pn-nav" style="--i:8">
-      <a href="#/${PROJECTS[(i + n - 1) % n].id}" aria-label="Proyecto anterior">← ${PROJECTS[(i + n - 1) % n].title}</a>
-      <a href="#/" class="pn-back">Estantería</a>
-      <a href="#/${PROJECTS[(i + 1) % n].id}" aria-label="Proyecto siguiente">${PROJECTS[(i + 1) % n].title} →</a>
+      <a href="/${PROJECTS[(i + n - 1) % n].id}" aria-label="Proyecto anterior">← ${PROJECTS[(i + n - 1) % n].title}</a>
+      <a href="/" class="pn-back">Estantería</a>
+      <a href="/${PROJECTS[(i + 1) % n].id}" aria-label="Proyecto siguiente">${PROJECTS[(i + 1) % n].title} →</a>
     </nav>`;
   panel.scrollTop = 0;
 }
@@ -57,11 +57,30 @@ try {
 const state = { mode: 'boot', project: -1, hover: -1 };
 let setHover = () => {};
 
+// ── Rutas limpias (/pulso-pvpc) con History API; el servidor sirve index.html para cualquier ruta
+const currentId = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '');
+if (location.hash.startsWith('#/')) history.replaceState(null, '', '/' + location.hash.slice(2)); // enlaces antiguos con #
+if (currentId() && !PROJECTS.some((p) => p.id === currentId())) history.replaceState(null, '', '/');
+const listeners = [];
+function onNavigate(fn) { listeners.push(fn); }
+function go(path) {
+  if (path === location.pathname) return;
+  history.pushState(null, '', path);
+  listeners.forEach((fn) => fn());
+}
+addEventListener('popstate', () => listeners.forEach((fn) => fn()));
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="/"]');
+  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  go(a.getAttribute('href'));
+});
+
 if (renderer) start();
-else { document.body.classList.add('ready', 'mode-shelf'); window.addEventListener('hashchange', fallbackRoute); fallbackRoute(); }
+else { document.body.classList.add('ready', 'mode-shelf'); onNavigate(fallbackRoute); fallbackRoute(); }
 
 function fallbackRoute() {
-  const id = location.hash.replace(/^#\/?/, ''), i = PROJECTS.findIndex((p) => p.id === id);
+  const i = PROJECTS.findIndex((p) => p.id === currentId());
   document.body.classList.toggle('mode-project', i >= 0);
   document.body.classList.toggle('mode-shelf', i < 0);
   if (i >= 0) renderPanel(i);
@@ -233,7 +252,7 @@ async function start() {
   // ── Navegación
   setHover = (i) => { state.hover = i; };
   function route() {
-    const id = location.hash.replace(/^#\/?/, ''), i = PROJECTS.findIndex((q) => q.id === id);
+    const i = PROJECTS.findIndex((q) => q.id === currentId());
     if (i >= 0) {
       if (state.mode === 'project' && state.project === i) return;
       state.mode = 'project'; state.project = i; setHover(-1);
@@ -260,11 +279,11 @@ async function start() {
     if (state.mode === 'intro' && ['Enter', ' ', 'ArrowDown'].includes(e.key)) enter();
     if (state.mode !== 'project') return;
     const n = PROJECTS.length;
-    if (e.key === 'Escape') location.hash = '#/';
-    if (e.key === 'ArrowRight') location.hash = `#/${PROJECTS[(state.project + 1) % n].id}`;
-    if (e.key === 'ArrowLeft') location.hash = `#/${PROJECTS[(state.project + n - 1) % n].id}`;
+    if (e.key === 'Escape') go('/');
+    if (e.key === 'ArrowRight') go(`/${PROJECTS[(state.project + 1) % n].id}`);
+    if (e.key === 'ArrowLeft') go(`/${PROJECTS[(state.project + n - 1) % n].id}`);
   });
-  addEventListener('hashchange', () => { if (state.mode !== 'intro') route(); });
+  onNavigate(() => { if (state.mode !== 'intro') route(); });
 
   // ── Puntero: repulsión y arrastre para girar
   const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3();
@@ -368,6 +387,6 @@ async function start() {
   group.scale.setScalar(goal.s); group.position.set(goal.x, goal.y, 0);
   tick();
   morphTo(nameShape, 2.4);
-  const hasDeep = PROJECTS.some((q) => location.hash === `#/${q.id}`);
+  const hasDeep = PROJECTS.some((q) => q.id === currentId());
   setTimeout(enter, hasDeep ? 1200 : 5200);
 }

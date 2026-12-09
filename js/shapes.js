@@ -169,10 +169,19 @@ export function shelf(n, gens, cols, rows) {
   const fc = col('#4d6185'), fc2 = col('#93b4ff');
   let i = 0;
   // marco: baldas horizontales + montantes verticales (tablas finas)
+  // marco ajustado a las celdas reales: cada fila tiene su ancho (la última, si está incompleta, va centrada)
+  const rowN = (r) => Math.max(0, Math.min(cols, gens.length - r * cols));
+  const lineW = (l) => Math.max(l > 0 ? rowN(l - 1) : 0, l < rows ? rowN(l) : 0) * cw;
   for (; i < frameN; i++) {
     let x, y, z = rs(0.55), k = 0.8;
-    if (R() < 0.62) { const r = Math.floor(R() * (rows + 1)); x = rs(W / 2 + 0.06); y = H / 2 - r * ch + rs(0.05); if (Math.abs(z) > 0.5) k = 1.5; }
-    else { const c = Math.floor(R() * (cols + 1)); x = -W / 2 + c * cw + rs(0.04); y = rs(H / 2); if (Math.abs(z) > 0.5) k = 1.3; }
+    if (R() < 0.62) {
+      let l; do { l = Math.floor(R() * (rows + 1)); } while (R() > lineW(l) / W);
+      x = rs(lineW(l) / 2 + 0.06); y = H / 2 - l * ch + rs(0.05); if (Math.abs(z) > 0.5) k = 1.5;
+    } else {
+      let r; do { r = Math.floor(R() * rows); } while (R() > (rowN(r) + 1) / (cols + 1));
+      const n = rowN(r), c = Math.floor(R() * (n + 1));
+      x = (c - n / 2) * cw + rs(0.04); y = H / 2 - r * ch - R() * ch; if (Math.abs(z) > 0.5) k = 1.3;
+    }
     const c = R() < 0.12 ? fc2 : fc;
     pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; cl[i * 3] = c.r * k; cl[i * 3 + 1] = c.g * k; cl[i * 3 + 2] = c.b * k;
   }

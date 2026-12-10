@@ -40,7 +40,7 @@ function renderPanel(i) {
     <div class="pn-links" style="--i:7">${p.links.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('') || '<span class="pn-private">Código en repositorio de equipo</span>'}</div>
     <nav class="pn-nav" style="--i:8">
       <a href="/${PROJECTS[(i + n - 1) % n].id}" aria-label="Proyecto anterior">← ${PROJECTS[(i + n - 1) % n].title}</a>
-      <a href="/" class="pn-back">Estantería</a>
+      <a href="/" class="pn-back">Proyectos</a>
       <a href="/${PROJECTS[(i + 1) % n].id}" aria-label="Proyecto siguiente">${PROJECTS[(i + 1) % n].title} →</a>
     </nav>`;
   panel.scrollTop = 0;
@@ -263,13 +263,13 @@ async function start() {
     } else {
       if (state.mode === 'shelf') return;
       state.mode = 'shelf'; state.project = -1;
-      document.title = 'Marco Padilla Gómez · Estantería de proyectos';
+      document.title = 'Marco Padilla Gómez · Proyectos';
       morphTo(getShelf(), state.mode === 'intro' ? 2.6 : 2.2);
     }
     document.body.classList.toggle('mode-project', state.mode === 'project');
     document.body.classList.toggle('mode-shelf', state.mode === 'shelf');
     document.body.classList.remove('mode-intro');
-    $('#state').textContent = state.mode === 'project' ? `PROYECTO ${String(i + 1).padStart(2, '0')} · ${PROJECTS[i].title.toUpperCase()}` : `ESTANTERÍA · ${String(PROJECTS.length).padStart(2, '0')} PROYECTOS`;
+    $('#state').textContent = state.mode === 'project' ? `PROYECTO ${String(i + 1).padStart(2, '0')} · ${PROJECTS[i].title.toUpperCase()}` : `${String(PROJECTS.length).padStart(2, '0')} PROYECTOS`;
     frame();
   }
   const enter = () => { if (state.mode === 'intro') route(); };

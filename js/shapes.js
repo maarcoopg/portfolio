@@ -161,28 +161,17 @@ export function normalize(shape, size) {
   return shape;
 }
 
-// Estantería: marco + una miniatura por proyecto. Devuelve pos, col, slot (índice) y pivot (centro de la celda)
+// Rejilla de proyectos: una miniatura por proyecto + polvo tenue. Devuelve pos, col, slot (índice) y pivot (centro de la celda)
 export function shelf(n, gens, cols, rows) {
   const cw = 2.5, ch = 2.3, W = cols * cw, H = rows * ch;
   const pos = new Float32Array(n * 3), cl = new Float32Array(n * 3), slot = new Float32Array(n).fill(-1), pivot = new Float32Array(n * 3);
-  const frameN = Math.round(n * 0.16), each = Math.floor((n - frameN) / gens.length);
+  const frameN = Math.round(n * 0.1), each = Math.floor((n - frameN) / gens.length);
   const fc = col('#4d6185'), fc2 = col('#93b4ff');
   let i = 0;
-  // marco: baldas horizontales + montantes verticales (tablas finas)
-  // marco ajustado a las celdas reales: cada fila tiene su ancho (la última, si está incompleta, va centrada)
-  const rowN = (r) => Math.max(0, Math.min(cols, gens.length - r * cols));
-  const lineW = (l) => Math.max(l > 0 ? rowN(l - 1) : 0, l < rows ? rowN(l) : 0) * cw;
+  // sin marco: el resto de partículas queda como polvo tenue alrededor de los proyectos
   for (; i < frameN; i++) {
-    let x, y, z = rs(0.55), k = 0.8;
-    if (R() < 0.62) {
-      let l; do { l = Math.floor(R() * (rows + 1)); } while (R() > lineW(l) / W);
-      x = rs(lineW(l) / 2 + 0.06); y = H / 2 - l * ch + rs(0.05); if (Math.abs(z) > 0.5) k = 1.5;
-    } else {
-      let r; do { r = Math.floor(R() * rows); } while (R() > (rowN(r) + 1) / (cols + 1));
-      const n = rowN(r), c = Math.floor(R() * (n + 1));
-      x = (c - n / 2) * cw + rs(0.04); y = H / 2 - r * ch - R() * ch; if (Math.abs(z) > 0.5) k = 1.3;
-    }
-    const c = R() < 0.12 ? fc2 : fc;
+    const x = rs(W / 2 + 1.2), y = rs(H / 2 + 0.9), z = -0.8 - R() * 2.2, k = 0.18 + R() * 0.22;
+    const c = R() < 0.1 ? fc2 : fc;
     pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; cl[i * 3] = c.r * k; cl[i * 3 + 1] = c.g * k; cl[i * 3 + 2] = c.b * k;
   }
   const centers = [];

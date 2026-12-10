@@ -1,6 +1,6 @@
-# Marco Padilla Gómez · Estantería de proyectos
+# Marco Padilla Gómez · Proyectos
 
-Web personal con mis proyectos públicos, presentados como una estantería en 3D hecha de partículas. Al elegir un proyecto, las partículas se transforman en un objeto que lo representa y reaccionan al ratón; al lado aparece la explicación.
+Web personal con mis proyectos públicos, presentados en 3D con partículas. Al elegir un proyecto, las partículas se transforman en un objeto que lo representa y reaccionan al ratón; al lado aparece la explicación.
 
 ## Cómo está hecha
 

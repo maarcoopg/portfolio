@@ -1,5 +1,5 @@
 // Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, vigia, trading, borroo, datahub, graph } from './shapes.js';
+import { pulso, vigia, trading, borroo, datahub, graph } from './shapes.js?v=20261212';
 
 export const PROJECTS = [
   {

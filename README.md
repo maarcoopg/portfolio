@@ -8,7 +8,7 @@ Web personal con mis proyectos públicos, presentados en 3D con partículas. Al 
 - Un único sistema de ~28.000 puntos (15.000 en móvil) con un shader propio que interpola entre dos formas con retardo por partícula, vórtice y estallido, repulsión del ratón en el espacio local del objeto y brillo independiente por miniatura.
 - Las formas se generan por código (`js/shapes.js`): superficies de revolución, curvas paramétricas, grafos y texto muestreado desde un canvas.
 - Postprocesado: bloom a media resolución en móvil, aberración cromática que se dispara durante la transición y compresión suave de las luces altas.
-- Cada proyecto tiene su propia dirección limpia (`/pulso-pvpc`, `/borroo`…), navegación con teclado (← → y Esc) y respeta `prefers-reduced-motion`.
+- Cada proyecto tiene su propia dirección limpia (`/pulso-pvpc`, `/vigia`, `/borroo`…), navegación con teclado (← → y Esc) y respeta `prefers-reduced-motion`.
 
 ## Ejecutar en local
 

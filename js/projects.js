@@ -1,5 +1,5 @@
 // Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, trading, borroo, datahub, graph } from './shapes.js';
+import { pulso, vigia, trading, borroo, datahub, graph } from './shapes.js';
 
 export const PROJECTS = [
   {
@@ -14,6 +14,19 @@ export const PROJECTS = [
     metrics: [['−17,6 %', 'error (MAE) frente a la referencia de persistencia'], ['52.560', 'predicciones evaluadas en 365 días'], ['P10–P90', 'intervalos de predicción calibrados']],
     stack: ['Python', 'pandas', 'LightGBM', 'scikit-learn', 'React'],
     links: [['Ver la web', 'https://pulso-pvpc.netlify.app'], ['Código', 'https://github.com/maarcoopg/pulso-pvpc']],
+  },
+  {
+    id: 'vigia', gen: vigia, accent: '#ff7a45',
+    kind: 'Machine Learning · Industria 4.0', year: '2026',
+    title: 'Vigía',
+    tagline: 'Mantenimiento predictivo de motores de avión: cuánta vida les queda, con qué riesgo y cuánto se ahorra.',
+    body: [
+      'Sobre los motores turbofán simulados por la NASA (C-MAPSS), una red neuronal temporal de supervivencia estima la vida restante, su intervalo y la probabilidad de fallo a 15, 30 y 50 ciclos. Un detector aparte avisa cuando los sensores se alejan de lo normal.',
+      'Validación por motores completos, comparación con LightGBM y simulación de costes de mantenimiento. En el examen final con el test oficial, hecho una sola vez y con las predicciones congeladas antes, LightGBM quedó por delante de la red: se publica tal cual.',
+    ],
+    metrics: [['−44 %', 'gasto frente a volar hasta el fallo (simulación, costes ilustrativos)'], ['12,4', 'ciclos de error (RMSE) en el test oficial FD001, con LightGBM'], ['1', 'examen en el test oficial, con predicciones congeladas antes']],
+    stack: ['Python', 'PyTorch', 'LightGBM', 'ONNX', 'React', 'three.js'],
+    links: [['Ver la web', 'https://vigia-motores.netlify.app'], ['Código', 'https://github.com/maarcoopg/vigia-predictive-maintenance']],
   },
   {
     id: 'tfg-finbert', gen: trading, accent: '#3dff9a',

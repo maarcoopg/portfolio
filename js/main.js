@@ -138,6 +138,15 @@ async function start() {
         q *= 1.0 + 0.16 * h;
         return q + aPivot;
       }
+      // Color animado (Vigía): r < 0 marca la partícula; g = brillo, b = fase. Ciclo ≈ 11 s.
+      vec3 heat(vec3 c) {
+        if (c.r > -0.5) return c;
+        float t = fract(uTime * 0.09 - c.b * 0.12);
+        vec3 grey = vec3(0.55, 0.6, 0.66), white = vec3(0.95, 0.95, 0.92), yel = vec3(1.0, 0.76, 0.12), red = vec3(1.0, 0.16, 0.06);
+        vec3 k = t < 0.3 ? mix(grey, white, t / 0.3) : t < 0.6 ? mix(white, yel, (t - 0.3) / 0.3)
+               : t < 0.88 ? mix(yel, red, (t - 0.6) / 0.28) : mix(red, grey, (t - 0.88) / 0.12);
+        return k * c.g;
+      }
       vec3 hash3(float n) { return fract(sin(vec3(n, n + 1.0, n + 2.0) * vec3(43758.5453, 22578.1459, 19642.3490))) * 2.0 - 1.0; }
       void main() {
         float delay = aRand * 0.38;
@@ -167,7 +176,7 @@ async function start() {
         gl_Position = projectionMatrix * mv;
         float sz = uSize * (0.55 + aRand * 0.9) * (1.0 + h * 0.5 + f * 0.8 + arc * 0.6);
         gl_PointSize = sz * uScale / -mv.z;
-        vCol = mix(aColFrom, aColTo, e) * (1.0 + h * 0.55 + f * 0.6 + arc * 0.4);
+        vCol = mix(heat(aColFrom), heat(aColTo), e) * (1.0 + h * 0.55 + f * 0.6 + arc * 0.4);
         vA = 1.0;
       }`,
     fragmentShader: /* glsl */ `

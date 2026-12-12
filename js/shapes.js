@@ -58,21 +58,22 @@ export function pulso(n) {
   return b.done(() => { const a = R() * TAU, r = 0.25 * Math.sqrt(R()); b.add(Math.cos(a) * r, -2.3, Math.sin(a) * r, metal, 0.6); });
 }
 
-// ── Vigía: motor turbofán (góndola, fan, cono y escape) con la curva de desgaste encima, de sano a fallo
+// ── Vigía: motor turbofán. El núcleo y la turbina se calientan solos (gris → blanco → amarillo → rojo)
+// y vuelven a gris, como un motor que se degrada y pasa por mantenimiento. Las partículas «calientes»
+// llevan color (-1, brillo, fase): el shader de main.js las anima con el tiempo.
 export function vigia(n) {
-  const b = builder(n), steel = col('#9fb3c8'), lip = col('#dfe9f2'), blade = col('#cfe0ee'), core = col('#6c7f93');
-  const ok = col('#3dd68c'), warn = col('#ffb000'), bad = col('#ff3b2f');
+  const b = builder(n), steel = col('#9fb3c8'), lip = col('#dfe9f2'), blade = col('#cfe0ee');
   const X0 = -1.6, X1 = 1.2, rN = (x) => 1 - 0.12 * ((x - X0) / (X1 - X0)) ** 2;
-  const health = (t) => t < 0.55 ? lerpC(ok, warn, t / 0.55) : lerpC(warn, bad, (t - 0.55) / 0.45);
-  const wear = (t) => 1.45 + 0.08 * t + 0.75 * Math.max(0, t - 0.45) ** 2.2 * 3.2;
-  b.part(0.3, () => { const x = X0 + R() * (X1 - X0), a = R() * TAU, r = rN(x); b.add(x, Math.cos(a) * r, Math.sin(a) * r, steel, 0.3 + (R() < 0.06 ? 0.4 : 0)); });
-  b.part(0.06, () => { const a = R() * TAU, r = 1 + rs(0.03); b.add(X0 + rs(0.03), Math.cos(a) * r, Math.sin(a) * r, lip, 1.1); });
-  b.part(0.22, () => { const k = Math.floor(R() * 18), t = 0.18 + R() * 0.77, a = (k / 18) * TAU + t * 0.55 + rs(0.03); b.add(-1.35 + rs(0.04) + t * 0.08, Math.cos(a) * t, Math.sin(a) * t, blade, 0.75 + t * 0.4); });
-  b.part(0.06, () => { const x = -1.75 + R() * 0.4, r = 0.22 * (x + 1.75) / 0.4, a = R() * TAU; b.add(x, Math.cos(a) * r, Math.sin(a) * r, lip, 0.9); });
-  b.part(0.1, () => { const x = X1 + R() * 0.75, r = 0.55 - 0.35 * (x - X1) / 0.75, a = R() * TAU; b.add(x, Math.cos(a) * r, Math.sin(a) * r, core, 0.55); });
-  b.part(0.06, () => { const x = X1 + 0.6 + R() * 0.7, s = 0.18 + (x - X1) * 0.12, a = R() * TAU, r = s * Math.sqrt(R()); b.add(x, Math.cos(a) * r, Math.sin(a) * r, lerpC(warn, bad, R()), 0.5); });
-  b.part(0.17, () => { const t = R(), x = X0 + t * (X1 + 0.6 - X0); b.add(x, wear(t) + rs(0.015), rs(0.015), health(t), 1.15); });
-  return b.done(() => { const t = R(), x = X0 + t * (X1 + 0.6 - X0); b.add(x, wear(t) + gauss() * 0.06, rs(0.08), health(t), 0.35); });
+  const hot = (x, y, z, k) => b.add(x, y, z, { r: -1, g: k, b: (x - X1 + 0.4) / 1.6 }, 1);
+  b.part(0.32, () => { const x = X0 + R() * (X1 - X0), a = R() * TAU, r = rN(x); b.add(x, Math.cos(a) * r, Math.sin(a) * r, steel, 0.3 + (R() < 0.06 ? 0.4 : 0)); });
+  b.part(0.07, () => { const a = R() * TAU, r = 1 + rs(0.03); b.add(X0 + rs(0.03), Math.cos(a) * r, Math.sin(a) * r, lip, 1.1); });
+  b.part(0.24, () => { const k = Math.floor(R() * 18), t = 0.18 + R() * 0.77, a = (k / 18) * TAU + t * 0.55 + rs(0.03); b.add(-1.35 + rs(0.04) + t * 0.08, Math.cos(a) * t, Math.sin(a) * t, blade, 0.75 + t * 0.4); });
+  b.part(0.07, () => { const x = -1.75 + R() * 0.4, r = 0.22 * (x + 1.75) / 0.4, a = R() * TAU; b.add(x, Math.cos(a) * r, Math.sin(a) * r, lip, 0.9); });
+  b.part(0.1, () => { const x = 0.3 + R() * 0.9, a = R() * TAU, r = 0.42 + 0.06 * (x - 0.3); hot(x, Math.cos(a) * r, Math.sin(a) * r, 0.75); });
+  b.part(0.1, () => { const k = Math.floor(R() * 22), t = 0.12 + R() * 0.45, a = (k / 22) * TAU - t * 0.6 + rs(0.03); hot(X1 + rs(0.03), Math.cos(a) * t, Math.sin(a) * t, 1.05); });
+  b.part(0.06, () => { const x = X1 + R() * 0.75, r = 0.55 - 0.35 * (x - X1) / 0.75, a = R() * TAU; hot(x, Math.cos(a) * r, Math.sin(a) * r, 0.6); });
+  b.part(0.04, () => { const x = X1 + 0.75 + R() * 0.6, s2 = 0.16 + (x - X1) * 0.1, a = R() * TAU, r = s2 * Math.sqrt(R()); hot(x, Math.cos(a) * r, Math.sin(a) * r, 0.35); });
+  return b.done(() => { const x = X0 + R() * (X1 - X0), a = R() * TAU, r = rN(x); b.add(x, Math.cos(a) * r, Math.sin(a) * r, steel, 0.3); });
 }
 
 // ── 02 · TFG: velas japonesas + media móvil + nube de sentimiento de noticias (FinBERT)

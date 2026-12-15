@@ -1,5 +1,5 @@
 // Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, vigia, marea, trading, datahub, graph } from './shapes.js?v=20261215b';
+import { pulso, vigia, marea, trading, datahub, graph } from './shapes.js?v=20261215c';
 
 export const PROJECTS = [
   {
@@ -35,9 +35,9 @@ export const PROJECTS = [
     tagline: 'Gestor de energía (EMS) para la batería de una nave industrial: decide cada día cuándo cargar, cuándo enfriar y cuándo cargar las furgonetas.',
     body: [
       'Nave hipotética y simulada en Zaragoza con placas solares, una batería de 215 kWh, una cámara de frío y tres furgonetas eléctricas. Cada tarde, con previsiones de sol y consumo, un modelo de optimización (MILP) planifica el día siguiente cuarto de hora a cuarto de hora para pagar menos luz.',
-      'Se evalúa en euros frente a la mejor regla simple, con un protocolo para no hacerse trampas: zona de desarrollo libre, un examen ciego de 2026 con una sola apertura bloqueada por código y, desde enero de 2027, planes sellados cada día con un sello de tiempo independiente antes de conocer el resultado.',
+      'Se evalúa en euros frente a la mejor regla simple, con un protocolo para no hacerse trampas: el modelo se diseñó con 2024 y 2025 (8,45 € al día de ahorro) y se examinó una sola vez con 2026. Desde enero de 2027 habrá planes sellados cada día con un sello de tiempo independiente antes de conocer el resultado.',
     ],
-    metrics: [['8,45 €', 'ahorro medio al día frente a la mejor regla simple (desarrollo, cliente simulado)'], ['−34 %', 'coste de energía frente a esa regla en 665 días'], ['1', 'examen ciego de 2026, con una sola apertura']],
+    metrics: [['14,10 €', 'ahorro medio al día frente a la mejor regla simple en el examen de 2026 (cliente simulado)'], ['−40 %', 'coste de energía frente a esa regla en 343 días'], ['1', 'solo intento de examen, con el modelo congelado antes']],
     stack: ['Python', 'Pyomo', 'HiGHS', 'LightGBM', 'GitHub Actions', 'React', 'three.js'],
     links: [['Ver la web', 'https://marea-ems.netlify.app']],
   },

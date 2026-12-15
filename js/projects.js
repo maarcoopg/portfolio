@@ -1,5 +1,5 @@
 // Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, vigia, marea, trading, datahub, graph } from './shapes.js?v=20261215';
+import { pulso, vigia, marea, trading, datahub, graph } from './shapes.js?v=20261215b';
 
 export const PROJECTS = [
   {
@@ -29,7 +29,7 @@ export const PROJECTS = [
     links: [['Ver la web', 'https://vigia-motores.netlify.app'], ['Código', 'https://github.com/maarcoopg/vigia-predictive-maintenance']],
   },
   {
-    id: 'marea', gen: marea, accent: '#36d6c3',
+    id: 'marea', gen: marea, size: 4.2, accent: '#36d6c3',
     kind: 'Optimización · Energía', year: '2026',
     title: 'Marea',
     tagline: 'Gestor de energía (EMS) para la batería de una nave industrial: decide cada día cuándo cargar, cuándo enfriar y cuándo cargar las furgonetas.',

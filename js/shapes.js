@@ -1,5 +1,6 @@
 // Generadores de nubes de puntos. Cada uno devuelve { pos, col } con exactamente n puntos.
 import { Color } from 'three';
+import { ALTO, BARRIOS } from './sevilla.js?v=20261215d';
 
 const TAU = Math.PI * 2;
 const R = Math.random;
@@ -131,23 +132,33 @@ export function marea(n) {
   return b.done(() => { const x = rs(HX + 0.2), z = rs(HZ + 0.2); b.add(x, G - 0.03, z, ground, 0.3); });
 }
 
-// ── 04 · poke-hub: repositorio de datasets (base de datos apilada + pokéballs orbitando)
-export function datahub(n) {
-  const b = builder(n), db = col('#ffcf4a'), db2 = col('#ff9b4a'), file = col('#9ad8ff'), line = col('#5a6fa0'), ballRed = col('#ff3b3b'), ballWhite = col('#e9ecf5'), ballDark = col('#40465a');
-  const discs = [-1.2, -0.1, 1.0];
-  b.part(0.5, () => { const k = Math.floor(R() * 3), y0 = discs[k], a = R() * TAU, r = 1.3; const t = R(); const top = R() < 0.35; const y = top ? y0 + 0.45 : y0 - 0.45 + t * 0.9; const rr = top ? r * Math.sqrt(R()) : r; b.add(Math.cos(a) * rr, y, Math.sin(a) * rr, lerpC(db, db2, k / 2), top ? 0.5 : 0.85); });
-  b.part(0.12, () => { const k = Math.floor(R() * 3), a = R() * TAU; b.add(Math.cos(a) * 1.3, discs[k] + 0.45, Math.sin(a) * 1.3, col('#fff3c4'), 1.2); });
-  b.part(0.28, () => { // pokéballs orbitando
-    const k = Math.floor(R() * 8), ang = (k / 8) * TAU, d = 2.7, cx = Math.cos(ang) * d, cz = Math.sin(ang) * d, cy = Math.sin(k * 2.1) * 1.1, r = 0.34;
-    const u = R() * TAU, v = Math.acos(rs(1)), nx = Math.sin(v) * Math.cos(u), ny = Math.cos(v), nz = Math.sin(v) * Math.sin(u);
-    const ox = Math.cos(ang), oz = Math.sin(ang), facing = nx * ox + nz * oz; // botón mirando hacia fuera
-    let c = ny > 0.06 ? ballRed : ballWhite, k2 = 0.8;
-    if (Math.abs(ny) < 0.06) { c = ballDark; k2 = 0.35; }
-    if (facing > 0.93) { c = facing > 0.97 ? ballWhite : ballDark; k2 = facing > 0.97 ? 1 : 0.35; }
-    b.add(cx + nx * r, cy + ny * r, cz + nz * r, c, k2);
+// ── 04 · Collación: los barrios de Sevilla en relieve (altura y color = viviendas turísticas publicadas),
+// sobre las capas por las que pasa el dato: fuente, bronce y plata. Geometría y valores: js/sevilla.js.
+export function sevilla(n) {
+  const b = builder(n), low = col('#3f78ff'), mid = col('#ff8a2b'), top = col('#ffd77a');
+  const layers = [[-1.15, col('#4f78ff')], [-0.8, col('#e07a3a')], [-0.45, col('#c9dcf5')]];
+  const S = 4.4 / 1000, max = Math.max(...BARRIOS.map((q) => q.v));
+  const list = BARRIOS.map((q) => {
+    const rings = q.r.map((f) => { const o = []; for (let k = 0; k < f.length; k += 2) o.push([f[k], f[k + 1]]); return o; });
+    const segs = rings.flatMap((o) => o.map((p, k) => { const e = o[(k + 1) % o.length]; return [p, e, Math.hypot(e[0] - p[0], e[1] - p[1])]; }));
+    const xs = rings.flat().map((p) => p[0]), ys = rings.flat().map((p) => p[1]);
+    const area = Math.abs(rings.reduce((s, o) => s + o.reduce((t, p, k) => { const e = o[(k + 1) % o.length]; return t + p[0] * e[1] - e[0] * p[1]; }, 0) / 2, 0));
+    const t = Math.sqrt(q.v / max);
+    return { rings, segs, len: segs.reduce((s, e) => s + e[2], 0), box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], area, h: 0.04 + 2.1 * t, c: t < 0.5 ? lerpC(low, mid, t * 2) : lerpC(mid, top, t * 2 - 1), t };
   });
-  b.part(0.1, () => { const k = Math.floor(R() * 8), ang = (k / 8) * TAU, t = R(); b.add(Math.cos(ang) * (1.35 + t * 1.3), Math.sin(k * 2.1) * 1.1 * t, Math.sin(ang) * (1.35 + t * 1.3), line, 0.6); });
-  return b.done(() => { const a = R() * TAU, r = 1.3 + R() * 3; b.add(Math.cos(a) * r, rs(2), Math.sin(a) * r, file, 0.25); });
+  const picker = (w) => { const acc = []; let s = 0; list.forEach((q) => { s += w(q); acc.push(s); }); return () => { const x = R() * s; return list[acc.findIndex((a) => a >= x)]; }; };
+  const inside = (q, x, y) => { let on = false; q.rings.forEach((o) => { for (let i = 0, j = o.length - 1; i < o.length; j = i++) { const [xi, yi] = o[i], [xj, yj] = o[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) on = !on; } }); return on; };
+  const fill = (q) => { for (let k = 0; k < 40; k++) { const x = q.box[0] + R() * (q.box[1] - q.box[0]), y = q.box[2] + R() * (q.box[3] - q.box[2]); if (inside(q, x, y)) return [x, y]; } return q.rings[0][0]; };
+  const edge = (q) => { let x = R() * q.len, k = 0; while (k < q.segs.length - 1 && x > q.segs[k][2]) x -= q.segs[k++][2]; const [p, e, l] = q.segs[k], t = l ? x / l : 0; return [p[0] + (e[0] - p[0]) * t, p[1] + (e[1] - p[1]) * t]; };
+  const put = ([x, y], h, c, k) => b.add((x - 500) * S, h, (y - ALTO / 2) * S, c, k);
+  const byArea = picker((q) => q.area), byLen = picker((q) => q.len), byWall = picker((q) => q.len * q.h);
+  // Las capas de abajo solo dibujan los barrios con dato: así se leen como el mismo plano repetido.
+  const outer = picker((q) => (q.v ? q.len : q.len * 0.25));
+  b.part(0.4, () => { const q = byLen(); put(edge(q), q.h, q.c, 1.15 + 0.3 * q.t); });              // contorno de cada tejado
+  b.part(0.24, () => { const q = byWall(); put(edge(q), R() * q.h, q.c, 0.6); });                    // paredes
+  b.part(0.12, () => { const q = byArea(); put(fill(q), q.h, q.c, 0.5 + 0.4 * q.t); });               // tejados
+  b.part(0.24, () => { const [h, c] = layers[Math.floor(R() * 3)]; put(edge(outer()), h, c, 0.8); }); // capas
+  return tilt(b.done(() => put(fill(byArea()), 0, low, 0.4)), 0.42);
 }
 
 // ── 05 · Twitch relacional: grafo social con comunidades

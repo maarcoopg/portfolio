@@ -97,19 +97,24 @@ export function trading(n) {
   return b.done(() => b.add(rs(3.5), rs(2), rs(1), ma, 0.12));
 }
 
-// ── 03 · Borroo: chincheta de mapa sobre un barrio, con objetos cercanos conectados (alquiler entre vecinos)
-export function borroo(n) {
-  const b = builder(n), pinC = col('#b58bff'), pinC2 = col('#ff7ad9'), item = col('#ffb38a'), grid = col('#4a3f7a'), arc = col('#d9b8ff');
-  const G = -1.6, TIP = G + 0.05, SC = 1.55, SR = 0.95;
-  const rAt = (y) => (y < SC - 0.45 ? ((y - TIP) / (SC - 0.45 - TIP)) * Math.sqrt(SR * SR - 0.45 * 0.45) : Math.sqrt(Math.max(0, SR * SR - (y - SC) ** 2)));
-  const items = [0, 1, 2, 3, 4, 5].map((k) => { const a = (k / 6) * TAU + 0.4, r = 1.9 + (k % 3) * 0.35; return { x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.22 + (k % 2) * 0.1 }; });
-  b.part(0.34, () => { const y = TIP + R() * (SC + SR - TIP), a = R() * TAU, r = rAt(y); b.add(Math.cos(a) * r, y, Math.sin(a) * r, lerpC(pinC2, pinC, (y - TIP) / 2.5), 0.75); });
-  b.part(0.06, () => { const a = R() * TAU, r = 0.36 + rs(0.03); b.add(Math.cos(a) * r, SC + Math.sin(a) * r, SR * 0.92, col('#ffffff'), 0.7); });
-  b.part(0.22, () => { const x = rs(3.2), z = rs(3.2); if (Math.hypot(x, z) > 3.2) return; const street = Math.abs(((x + 10) * 1.2) % 1) < 0.07 || Math.abs(((z + 10) * 1.2) % 1) < 0.07; b.add(x, G, z, grid, street ? 0.9 : 0.22); });
-  b.part(0.18, () => { const it = items[Math.floor(R() * items.length)], [x, y, z] = boxSurface(it.x, G + it.s / 2, it.z, it.s * 1.4, it.s, it.s * 1.4); b.add(x, y, z, item, 0.85); });
-  b.part(0.12, () => { const it = items[Math.floor(R() * items.length)], t = R(); if ((t * 14) % 1 > 0.6) return; b.add(it.x * t, TIP + (G + it.s - TIP) * t + Math.sin(Math.PI * t) * 0.9, it.z * t, arc, 0.7); });
-  b.part(0.06, () => { const a = R() * TAU, r = 0.25 + R() * 0.5; b.add(Math.cos(a) * r, G + 0.01, Math.sin(a) * r, pinC, 0.35 * (1 - r)); });
-  return b.done(() => { const x = rs(3), z = rs(3); b.add(x, G, z, grid, 0.2); });
+// ── 03 · Marea: batería de la nave (se llena por tramos), panel solar y la «marea» de energía
+// que entra y sale según el precio (cian barato → coral caro).
+export function marea(n) {
+  const b = builder(n), shell = col('#8fe9dc'), cell = col('#36d6c3'), cellHi = col('#b6ff8a'), empty = col('#2a4f5a');
+  const sol = col('#4f7dff'), solLine = col('#a9c4ff'), cheap = col('#36d6c3'), dear = col('#ff7a5c'), term = col('#e6fbff');
+  const BX = 0.9, BW = 1.3, BD = 0.9, B0 = -1.4, BH = 2.6, LEVEL = 0.68, BARS = 7;
+  // Carcasa del armario de baterías
+  b.part(0.22, () => { const [x, y, z] = boxSurface(BX, B0 + BH / 2, 0, BW, BH, BD); b.add(x, y, z, shell, 0.28 + (R() < 0.05 ? 0.4 : 0)); });
+  // Celdas: barras apiladas, llenas hasta LEVEL (brillan más arriba) y vacías por encima
+  b.part(0.26, () => { const k = Math.floor(R() * BARS), y = B0 + 0.12 + (k + 0.15 + R() * 0.7) * ((BH - 0.24) / BARS), full = (k + 0.5) / BARS < LEVEL; b.add(BX + rs(BW * 0.4), y, BD / 2 + 0.01 + rs(0.02), full ? lerpC(cell, cellHi, k / (BARS * LEVEL)) : empty, full ? 1.05 : 0.35); });
+  // Borne superior
+  b.part(0.03, () => { const a = R() * TAU, r = 0.18 * Math.sqrt(R()); b.add(BX + Math.cos(a) * r, B0 + BH + R() * 0.18, Math.sin(a) * r, term, 0.9); });
+  // Panel solar inclinado, con su rejilla
+  b.part(0.17, () => { const u = rs(0.85), v = rs(0.5), grid = Math.abs(((u + 2) * 3.2) % 1) < 0.08 || Math.abs(((v + 2) * 4) % 1) < 0.1; b.add(-1.35 + u, 0.75 + v * 0.75, v * 0.65, grid ? solLine : sol, grid ? 0.9 : 0.45); });
+  b.part(0.03, () => { const t = R(); b.add(-1.35 + rs(0.04), -1.4 + t * 1.9, rs(0.04), solLine, 0.4); });
+  // La marea: ola que recorre la base y sube hacia la batería; el color marca el precio
+  b.part(0.24, () => { const x = -2.5 + R() * 3.5, ph = x * 2.1, y = B0 + 0.18 + 0.22 * Math.sin(ph) + rs(0.03), z = rs(0.9) * (0.5 + 0.5 * R()); b.add(x, y, z, lerpC(cheap, dear, 0.5 + 0.5 * Math.sin(ph + 1.2)), 0.85); });
+  return b.done(() => { const x = -2.6 + R() * 4.6, z = rs(1.2); b.add(x, B0 - 0.05, z, empty, 0.25); });
 }
 
 // ── 04 · poke-hub: repositorio de datasets (base de datos apilada + pokéballs orbitando)

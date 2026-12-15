@@ -1,5 +1,5 @@
 // Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, vigia, trading, borroo, datahub, graph } from './shapes.js?v=20261212';
+import { pulso, vigia, marea, trading, datahub, graph } from './shapes.js?v=20261215';
 
 export const PROJECTS = [
   {
@@ -29,6 +29,19 @@ export const PROJECTS = [
     links: [['Ver la web', 'https://vigia-motores.netlify.app'], ['Código', 'https://github.com/maarcoopg/vigia-predictive-maintenance']],
   },
   {
+    id: 'marea', gen: marea, accent: '#36d6c3',
+    kind: 'Optimización · Energía', year: '2026',
+    title: 'Marea',
+    tagline: 'Gestor de energía (EMS) para la batería de una nave industrial: decide cada día cuándo cargar, cuándo enfriar y cuándo cargar las furgonetas.',
+    body: [
+      'Nave hipotética y simulada en Zaragoza con placas solares, una batería de 215 kWh, una cámara de frío y tres furgonetas eléctricas. Cada tarde, con previsiones de sol y consumo, un modelo de optimización (MILP) planifica el día siguiente cuarto de hora a cuarto de hora para pagar menos luz.',
+      'Se evalúa en euros frente a la mejor regla simple, con un protocolo para no hacerse trampas: zona de desarrollo libre, un examen ciego de 2026 con una sola apertura bloqueada por código y, desde enero de 2027, planes sellados cada día con un sello de tiempo independiente antes de conocer el resultado.',
+    ],
+    metrics: [['8,45 €', 'ahorro medio al día frente a la mejor regla simple (desarrollo, cliente simulado)'], ['−34 %', 'coste de energía frente a esa regla en 665 días'], ['1', 'examen ciego de 2026, con una sola apertura']],
+    stack: ['Python', 'Pyomo', 'HiGHS', 'LightGBM', 'GitHub Actions', 'React', 'three.js'],
+    links: [['Ver la web', 'https://marea-ems.netlify.app']],
+  },
+  {
     id: 'tfg-finbert', gen: trading, accent: '#3dff9a',
     kind: 'Machine Learning · NLP', year: 'TFG',
     title: 'Sentimiento financiero',
@@ -40,19 +53,6 @@ export const PROJECTS = [
     metrics: [['4', 'empresas: AAPL, MSFT, NVDA, TSLA'], ['5', 'algoritmos comparados, de regresión logística a LightGBM'], ['FinBERT', 'sentimiento calculado localmente']],
     stack: ['Python', 'FinBERT', 'scikit-learn', 'XGBoost', 'LightGBM'],
     links: [['Código', 'https://github.com/maarcoopg/tfg-ml-financial-sentiment']],
-  },
-  {
-    id: 'borroo', gen: borroo, accent: '#b58bff',
-    kind: 'Backend · Plataforma web', year: 'Equipo',
-    title: 'Borroo',
-    tagline: 'Plataforma de alquiler de objetos entre particulares y pequeñas empresas.',
-    body: [
-      'Proyecto en equipo de la asignatura ISPP: los usuarios encuentran productos cercanos para alquilar o ponen en alquiler los suyos.',
-      'API REST en Django con autenticación JWT (SimpleJWT), gestión de artículos con imágenes y base de datos MariaDB; frontend en React + Vite y tests con Pytest.',
-    ],
-    metrics: [['JWT', 'autenticación con SimpleJWT'], ['REST', 'API en Django REST Framework'], ['Equipo', 'desarrollo con flujo profesional en GitHub']],
-    stack: ['Django REST', 'JWT', 'MariaDB', 'React', 'Pytest'],
-    links: [['Código', 'https://github.com/ISPP-2425-G4/borroo']],
   },
   {
     id: 'poke-hub', gen: datahub, accent: '#ffcf4a',

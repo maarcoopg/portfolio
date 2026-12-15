@@ -151,9 +151,9 @@ export function calle(n) {
     if (gable) e([q.x, h + q.rise, D], [q.x, h + q.rise, -D]);
     else for (const z of [D, -D]) e([L, h + 0.1, z], [Rr, h + 0.1, z], 0.7); // pretil de la azotea
     const fh = h / floors, ww = Math.min(0.24, (w / cols) * 0.5), wh = Math.min(0.32, fh * 0.56);
-    for (const z of [D, -D]) for (let f = 0; f < floors; f++) for (let k = 0; k < cols; k++) {
+    for (let f = 0; f < floors; f++) for (let k = 0; k < cols; k++) {
       if (f === 0 && k === 0) continue; // ahí va la puerta
-      wins.push({ x: L + (w * (k + 0.5)) / cols, y: fh * (f + 0.54), z, w: ww, h: wh, id: wins.length + 1 });
+      wins.push({ x: L + (w * (k + 0.5)) / cols, y: fh * (f + 0.54), w: ww, h: wh, id: wins.length + 1 });
     }
     q.door = [L + (w * 0.5) / cols, Math.min(0.46, fh * 0.75)];
     return q;
@@ -162,15 +162,15 @@ export function calle(n) {
   const edge = () => { let x = R() * len, k = 0; while (k < edges.length - 1 && x > edges[k].l) x -= edges[k++].l; return edges[k]; };
   const house = () => houses[Math.floor(R() * houses.length)];
   // Aristas de las casas: son lo que las dibuja
-  b.part(0.3, () => { const { p, o, c } = edge(), t = R(); b.add(p[0] + (o[0] - p[0]) * t + rs(0.008), p[1] + (o[1] - p[1]) * t + rs(0.008), p[2] + (o[2] - p[2]) * t + rs(0.008), c, 0.8); });
-  // Ventanas
-  b.part(0.38, () => { const w = wins[Math.floor(R() * wins.length)]; b.add(w.x + rs(w.w / 2), w.y + rs(w.h / 2), w.z + Math.sign(w.z) * 0.015, { r: -4, g: 1, b: w.id }, 1); });
+  b.part(0.36, () => { const { p, o, c } = edge(), t = R(), z = p[2] + (o[2] - p[2]) * t; b.add(p[0] + (o[0] - p[0]) * t + rs(0.008), p[1] + (o[1] - p[1]) * t + rs(0.008), z + rs(0.008), c, 0.8 - 0.55 * (D - z) / (2 * D)); });
+  // Ventanas: solo en la fachada, porque las de detrás se transparentan y confunden
+  b.part(0.32, () => { const w = wins[Math.floor(R() * wins.length)]; b.add(w.x + rs(w.w / 2), w.y + rs(w.h / 2), D + 0.015, { r: -4, g: 1, b: w.id }, 1); });
   // Fachadas muy tenues, para que no se coman las ventanas
-  b.part(0.06, () => { const q = house(); b.add(q.x + rs(q.w / 2), R() * q.h, R() < 0.5 ? D : -D, q.c, 0.14); });
+  b.part(0.06, () => { const q = house(); b.add(q.x + rs(q.w / 2), R() * q.h, D, q.c, 0.14); });
   // Tejas
   b.part(0.09, () => { const q = houses.filter((a) => a.gable)[Math.floor(R() * 4)], t = R(), s = R() < 0.5 ? -1 : 1, z = (Math.round(rs(5)) / 5) * D; b.add(q.x + s * t * (q.w / 2), q.h + q.rise * (1 - t), z + rs(0.01), tile, 0.55); });
   // Puertas
-  b.part(0.03, () => { const q = house(), [x, h] = q.door; b.add(x + rs(0.1), R() * h, (R() < 0.5 ? 1 : -1) * (D + 0.015), door, 0.7); });
+  b.part(0.03, () => { const q = house(), [x, h] = q.door; b.add(x + rs(0.1), R() * h, D + 0.015, door, 0.7); });
   // Acera, calzada con su línea discontinua y farolas
   const HX = total / 2 + 0.25, K1 = D + 0.38, K2 = D + 1.5;
   b.part(0.06, () => { const z = [K1, K2, -D - 0.2][Math.floor(R() * 3)]; b.add(rs(HX), 0.02, z + rs(0.012), curb, 0.6); });

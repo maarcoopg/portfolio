@@ -1,6 +1,5 @@
 // Generadores de nubes de puntos. Cada uno devuelve { pos, col } con exactamente n puntos.
 import { Color } from 'three';
-import { ALTO, BARRIOS } from './sevilla.js?v=20261215d';
 
 const TAU = Math.PI * 2;
 const R = Math.random;
@@ -132,33 +131,52 @@ export function marea(n) {
   return b.done(() => { const x = rs(HX + 0.2), z = rs(HZ + 0.2); b.add(x, G - 0.03, z, ground, 0.3); });
 }
 
-// ── 04 · Collación: los barrios de Sevilla en relieve (altura y color = viviendas turísticas publicadas),
-// sobre las capas por las que pasa el dato: fuente, bronce y plata. Geometría y valores: js/sevilla.js.
-export function sevilla(n) {
-  const b = builder(n), low = col('#3f78ff'), mid = col('#ff8a2b'), top = col('#ffd77a');
-  const layers = [[-1.15, col('#4f78ff')], [-0.8, col('#e07a3a')], [-0.45, col('#c9dcf5')]];
-  const S = 4.4 / 1000, max = Math.max(...BARRIOS.map((q) => q.v));
-  const list = BARRIOS.map((q) => {
-    const rings = q.r.map((f) => { const o = []; for (let k = 0; k < f.length; k += 2) o.push([f[k], f[k + 1]]); return o; });
-    const segs = rings.flatMap((o) => o.map((p, k) => { const e = o[(k + 1) % o.length]; return [p, e, Math.hypot(e[0] - p[0], e[1] - p[1])]; }));
-    const xs = rings.flat().map((p) => p[0]), ys = rings.flat().map((p) => p[1]);
-    const area = Math.abs(rings.reduce((s, o) => s + o.reduce((t, p, k) => { const e = o[(k + 1) % o.length]; return t + p[0] * e[1] - e[0] * p[1]; }, 0) / 2, 0));
-    const t = Math.sqrt(q.v / max);
-    return { rings, segs, len: segs.reduce((s, e) => s + e[2], 0), box: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], area, h: 0.04 + 2.1 * t, c: t < 0.5 ? lerpC(low, mid, t * 2) : lerpC(mid, top, t * 2 - 1), t };
+// ── 04 · Collación: una calle con casas y edificios. Las ventanas las anima el shader de main.js:
+//   (-4, brillo, número de ventana) → cada una se enciende y se apaga a su ritmo, al azar
+export function calle(n) {
+  const b = builder(n), tile = col('#ff7a3d'), door = col('#b0683a'), curb = col('#8fa0c4'), road = col('#5a6a96'), lamp = col('#ffd98a'), post = col('#7f8db0');
+  const D = 0.62; // media profundidad
+  // [ancho, alto, columnas, plantas, tejado a dos aguas, color]
+  const DEF = [[0.95, 1.25, 2, 2, 1, '#f2f0ff'], [0.9, 2.3, 2, 4, 0, '#ffc24a'], [1.0, 1.55, 2, 2, 1, '#ff8f6b'], [1.15, 3.1, 3, 6, 0, '#8fb4ff'], [0.95, 1.9, 2, 3, 1, '#ffe2a8'], [1.0, 2.6, 2, 5, 0, '#ff9f80'], [0.95, 1.35, 2, 2, 1, '#cfe0ff']];
+  const total = DEF.reduce((s, q) => s + q[0], 0) + 0.06 * (DEF.length - 1);
+  let x0 = -total / 2;
+  const edges = [], wins = [], houses = DEF.map(([w, h, cols, floors, gable, c]) => {
+    const q = { x: x0 + w / 2, w, h, gable, c: col(c), rise: gable ? 0.42 : 0 }; x0 += w + 0.06;
+    const L = q.x - w / 2, Rr = q.x + w / 2, e = (p, o, k = 1) => edges.push({ p, o, c: q.c, l: Math.hypot(o[0] - p[0], o[1] - p[1], o[2] - p[2]) * k });
+    for (const z of [D, -D]) {
+      e([L, 0, z], [L, h, z]); e([Rr, 0, z], [Rr, h, z]); e([L, h, z], [Rr, h, z]); e([L, 0, z], [Rr, 0, z]);
+      if (gable) { e([L, h, z], [q.x, h + q.rise, z]); e([Rr, h, z], [q.x, h + q.rise, z]); }
+    }
+    for (const x of [L, Rr]) e([x, h, D], [x, h, -D]);
+    if (gable) e([q.x, h + q.rise, D], [q.x, h + q.rise, -D]);
+    else for (const z of [D, -D]) e([L, h + 0.1, z], [Rr, h + 0.1, z], 0.7); // pretil de la azotea
+    const fh = h / floors, ww = Math.min(0.24, (w / cols) * 0.5), wh = Math.min(0.32, fh * 0.56);
+    for (const z of [D, -D]) for (let f = 0; f < floors; f++) for (let k = 0; k < cols; k++) {
+      if (f === 0 && k === 0) continue; // ahí va la puerta
+      wins.push({ x: L + (w * (k + 0.5)) / cols, y: fh * (f + 0.54), z, w: ww, h: wh, id: wins.length + 1 });
+    }
+    q.door = [L + (w * 0.5) / cols, Math.min(0.46, fh * 0.75)];
+    return q;
   });
-  const picker = (w) => { const acc = []; let s = 0; list.forEach((q) => { s += w(q); acc.push(s); }); return () => { const x = R() * s; return list[acc.findIndex((a) => a >= x)]; }; };
-  const inside = (q, x, y) => { let on = false; q.rings.forEach((o) => { for (let i = 0, j = o.length - 1; i < o.length; j = i++) { const [xi, yi] = o[i], [xj, yj] = o[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) on = !on; } }); return on; };
-  const fill = (q) => { for (let k = 0; k < 40; k++) { const x = q.box[0] + R() * (q.box[1] - q.box[0]), y = q.box[2] + R() * (q.box[3] - q.box[2]); if (inside(q, x, y)) return [x, y]; } return q.rings[0][0]; };
-  const edge = (q) => { let x = R() * q.len, k = 0; while (k < q.segs.length - 1 && x > q.segs[k][2]) x -= q.segs[k++][2]; const [p, e, l] = q.segs[k], t = l ? x / l : 0; return [p[0] + (e[0] - p[0]) * t, p[1] + (e[1] - p[1]) * t]; };
-  const put = ([x, y], h, c, k) => b.add((x - 500) * S, h, (y - ALTO / 2) * S, c, k);
-  const byArea = picker((q) => q.area), byLen = picker((q) => q.len), byWall = picker((q) => q.len * q.h);
-  // Las capas de abajo solo dibujan los barrios con dato: así se leen como el mismo plano repetido.
-  const outer = picker((q) => (q.v ? q.len : q.len * 0.25));
-  b.part(0.4, () => { const q = byLen(); put(edge(q), q.h, q.c, 1.15 + 0.3 * q.t); });              // contorno de cada tejado
-  b.part(0.24, () => { const q = byWall(); put(edge(q), R() * q.h, q.c, 0.6); });                    // paredes
-  b.part(0.12, () => { const q = byArea(); put(fill(q), q.h, q.c, 0.5 + 0.4 * q.t); });               // tejados
-  b.part(0.24, () => { const [h, c] = layers[Math.floor(R() * 3)]; put(edge(outer()), h, c, 0.8); }); // capas
-  return tilt(b.done(() => put(fill(byArea()), 0, low, 0.4)), 0.42);
+  const len = edges.reduce((s, e) => s + e.l, 0);
+  const edge = () => { let x = R() * len, k = 0; while (k < edges.length - 1 && x > edges[k].l) x -= edges[k++].l; return edges[k]; };
+  const house = () => houses[Math.floor(R() * houses.length)];
+  // Aristas de las casas: son lo que las dibuja
+  b.part(0.3, () => { const { p, o, c } = edge(), t = R(); b.add(p[0] + (o[0] - p[0]) * t + rs(0.008), p[1] + (o[1] - p[1]) * t + rs(0.008), p[2] + (o[2] - p[2]) * t + rs(0.008), c, 0.8); });
+  // Ventanas
+  b.part(0.38, () => { const w = wins[Math.floor(R() * wins.length)]; b.add(w.x + rs(w.w / 2), w.y + rs(w.h / 2), w.z + Math.sign(w.z) * 0.015, { r: -4, g: 1, b: w.id }, 1); });
+  // Fachadas muy tenues, para que no se coman las ventanas
+  b.part(0.06, () => { const q = house(); b.add(q.x + rs(q.w / 2), R() * q.h, R() < 0.5 ? D : -D, q.c, 0.14); });
+  // Tejas
+  b.part(0.09, () => { const q = houses.filter((a) => a.gable)[Math.floor(R() * 4)], t = R(), s = R() < 0.5 ? -1 : 1, z = (Math.round(rs(5)) / 5) * D; b.add(q.x + s * t * (q.w / 2), q.h + q.rise * (1 - t), z + rs(0.01), tile, 0.55); });
+  // Puertas
+  b.part(0.03, () => { const q = house(), [x, h] = q.door; b.add(x + rs(0.1), R() * h, (R() < 0.5 ? 1 : -1) * (D + 0.015), door, 0.7); });
+  // Acera, calzada con su línea discontinua y farolas
+  const HX = total / 2 + 0.25, K1 = D + 0.38, K2 = D + 1.5;
+  b.part(0.06, () => { const z = [K1, K2, -D - 0.2][Math.floor(R() * 3)]; b.add(rs(HX), 0.02, z + rs(0.012), curb, 0.6); });
+  b.part(0.02, () => { const k = Math.floor(R() * 9); b.add(-HX + ((k + 0.25 + R() * 0.5) / 9) * 2 * HX, 0, (K1 + K2) / 2 + rs(0.025), lamp, 0.6); });
+  b.part(0.04, () => { const k = Math.floor(R() * 4), x = (-0.75 + k * 0.5) * HX, top = R() < 0.45; if (top) { const a = R() * TAU, v = Math.acos(rs(1)), r = 0.075; b.add(x + r * Math.sin(v) * Math.cos(a), 1.02 + r * Math.cos(v), K1 - 0.08 + r * Math.sin(v) * Math.sin(a), lamp, 1.2); } else b.add(x + rs(0.01), R() * 0.96, K1 - 0.08 + rs(0.01), post, 0.6); });
+  return b.done(() => b.add(rs(HX), 0, K1 + R() * (K2 - K1), road, 0.22));
 }
 
 // ── 05 · Twitch relacional: grafo social con comunidades

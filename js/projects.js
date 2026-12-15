@@ -1,5 +1,5 @@
 // Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, vigia, marea, trading, sevilla, graph } from './shapes.js?v=20261215d';
+import { pulso, vigia, marea, trading, calle, graph } from './shapes.js?v=20261215e';
 
 export const PROJECTS = [
   {
@@ -55,13 +55,13 @@ export const PROJECTS = [
     links: [['Código', 'https://github.com/maarcoopg/tfg-ml-financial-sentiment']],
   },
   {
-    id: 'collacion', gen: sevilla, accent: '#ffc24a',
+    id: 'collacion', gen: calle, accent: '#ffc24a',
     kind: 'Ingeniería de datos', year: '2026',
     title: 'Collación',
     tagline: 'Tubería diaria que reconstruye la historia de las viviendas turísticas de Sevilla, barrio a barrio.',
     body: [
       'El registro oficial de la Junta de Andalucía solo enseña lo que hay hoy. Cada día se descarga entero, se comprueba y se archiva sin tocarlo; lo que llega incompleto se aparta. Comparando las copias, dbt y DuckDB reconstruyen altas, cambios y bajas.',
-      'Solo se publican totales mensuales. Los valores pequeños se ocultan y, antes de publicar, el sistema intenta deducirlos por su cuenta: si lo consigue, no publica nada. Funciona con GitHub Actions y sin coste.',
+      'Solo se publican totales mensuales. Los valores pequeños se ocultan y, antes de publicar, el sistema intenta deducirlos por su cuenta: si lo consigue, no publica nada.',
     ],
     metrics: [['179.273', 'registros en la primera captura'], ['99,2 %', 'de las viviendas turísticas de la capital, con barrio asignado'], ['98', 'controles de calidad sobre los datos en cada ejecución']],
     stack: ['Python', 'SQL', 'dbt', 'DuckDB', 'Parquet', 'Docker', 'GitHub Actions', 'TypeScript'],

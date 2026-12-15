@@ -3,8 +3,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { PROJECTS } from './projects.js?v=20261215d';
-import { textShape, shelf, normalize } from './shapes.js?v=20261215d';
+import { PROJECTS } from './projects.js?v=20261215e';
+import { textShape, shelf, normalize } from './shapes.js?v=20261215e';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,6 +139,17 @@ async function start() {
         return q + aPivot;
       }
       // Color animado (Vigía): r < 0 marca la partícula; g = brillo, b = fase. Ciclo ≈ 11 s.
+      float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      // Collación: r = -4 → ventana (b = número). Cada una tiene su turno, de 4 a 10 s, y en cada turno se
+      // sortea si está encendida; el cambio dura medio segundo.
+      vec3 window(vec3 c) {
+        float id = c.b, per = 4.0 + 6.0 * rnd(vec2(id, 1.7));
+        float q = uTime / per + rnd(vec2(id, 9.1)), n = floor(q);
+        float was = step(0.52, rnd(vec2(id, n - 1.0))), now = step(0.52, rnd(vec2(id, n)));
+        float lit = mix(was, now, smoothstep(0.0, 0.5 / per, fract(q)));
+        vec3 warm = mix(vec3(1.0, 0.62, 0.2), vec3(1.0, 0.86, 0.5), rnd(vec2(id, 4.3)));
+        return mix(vec3(0.07, 0.1, 0.2), warm * 1.25, lit) * c.g;
+      }
       // Marea (ciclo de 10 s): r = -2 → celda de batería (b = batería + altura); r = -3 → cable (b = recorrido).
       vec3 tide(vec3 c) {
         float cyc = fract(uTime * 0.1);
@@ -157,6 +168,7 @@ async function start() {
       }
       vec3 heat(vec3 c) {
         if (c.r > -0.5) return c;
+        if (c.r < -3.5) return window(c);
         if (c.r < -1.5) return tide(c);
         float t = fract(uTime * 0.09 - c.b * 0.12);
         vec3 grey = vec3(0.55, 0.6, 0.66), white = vec3(0.95, 0.95, 0.92), yel = vec3(1.0, 0.76, 0.12), red = vec3(1.0, 0.16, 0.06);

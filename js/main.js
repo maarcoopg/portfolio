@@ -3,8 +3,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { PROJECTS } from './projects.js?v=20261215';
-import { textShape, shelf, normalize } from './shapes.js?v=20261215';
+import { PROJECTS } from './projects.js?v=20261215b';
+import { textShape, shelf, normalize } from './shapes.js?v=20261215b';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,8 +139,25 @@ async function start() {
         return q + aPivot;
       }
       // Color animado (Vigía): r < 0 marca la partícula; g = brillo, b = fase. Ciclo ≈ 11 s.
+      // Marea (ciclo de 10 s): r = -2 → celda de batería (b = batería + altura); r = -3 → cable (b = recorrido).
+      vec3 tide(vec3 c) {
+        float cyc = fract(uTime * 0.1);
+        float drain = smoothstep(0.92, 1.0, cyc); // al final del ciclo se vacían y vuelta a empezar
+        if (c.r < -2.5) {
+          float w = fract(c.b * 4.0 - uTime * 0.9);
+          float pulse = smoothstep(0.55, 0.95, w) * (1.0 - smoothstep(0.95, 1.0, w));
+          return mix(vec3(0.1, 0.22, 0.26), vec3(1.0, 0.85, 0.35), pulse * (1.0 - drain)) * c.g;
+        }
+        float k = floor(c.b), y = fract(c.b);
+        float lvl = mix(0.12, 1.0, clamp((cyc - k * 0.12) / 0.56, 0.0, 1.0));
+        lvl = mix(lvl, 0.12, drain);
+        vec3 red = vec3(1.0, 0.13, 0.08), amber = vec3(1.0, 0.68, 0.1), green = vec3(0.2, 1.0, 0.42);
+        vec3 on = lvl < 0.5 ? mix(red, amber, smoothstep(0.15, 0.5, lvl)) : mix(amber, green, smoothstep(0.5, 0.85, lvl));
+        return mix(vec3(0.07, 0.13, 0.16), on, smoothstep(y - 0.05, y + 0.03, lvl)) * c.g;
+      }
       vec3 heat(vec3 c) {
         if (c.r > -0.5) return c;
+        if (c.r < -1.5) return tide(c);
         float t = fract(uTime * 0.09 - c.b * 0.12);
         vec3 grey = vec3(0.55, 0.6, 0.66), white = vec3(0.95, 0.95, 0.92), yel = vec3(1.0, 0.76, 0.12), red = vec3(1.0, 0.16, 0.06);
         vec3 k = t < 0.3 ? mix(grey, white, t / 0.3) : t < 0.6 ? mix(white, yel, (t - 0.3) / 0.3)
@@ -217,7 +234,7 @@ async function start() {
   const visible = () => { const vh = 2 * CAMZ * Math.tan((FOV * Math.PI) / 360); return { vh, vw: vh * camera.aspect }; };
   const nameLines = () => (camera.aspect < 0.9 ? ['MARCO', 'PADILLA'] : ['MARCO PADILLA']);
   const big = PROJECTS.map((p) => null);
-  const bigShape = (i) => (big[i] ||= { ...normalize(p(i).gen(N), 5), isShelf: false });
+  const bigShape = (i) => (big[i] ||= { ...normalize(p(i).gen(N), p(i).size || 5), isShelf: false });
   const p = (i) => PROJECTS[i];
   let shelfShape = null, shelfCols = 0;
   const getShelf = () => {

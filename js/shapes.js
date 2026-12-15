@@ -97,24 +97,38 @@ export function trading(n) {
   return b.done(() => b.add(rs(3.5), rs(2), rs(1), ma, 0.12));
 }
 
-// ── 03 · Marea: batería de la nave (se llena por tramos), panel solar y la «marea» de energía
-// que entra y sale según el precio (cian barato → coral caro).
+// ── 03 · Marea: marquesina con el panel solar arriba y tres baterías debajo, unidas por un cable.
+// Las anima el shader de main.js con colores especiales:
+//   (-2, brillo, batería + altura) → carga de abajo arriba, de rojo (poca) a verde (mucha)
+//   (-3, brillo, recorrido 0..1)   → pulsos de energía que van del panel a las baterías
 export function marea(n) {
-  const b = builder(n), shell = col('#8fe9dc'), cell = col('#36d6c3'), cellHi = col('#b6ff8a'), empty = col('#2a4f5a');
-  const sol = col('#4f7dff'), solLine = col('#a9c4ff'), cheap = col('#36d6c3'), dear = col('#ff7a5c'), term = col('#e6fbff');
-  const BX = 0.9, BW = 1.3, BD = 0.9, B0 = -1.4, BH = 2.6, LEVEL = 0.68, BARS = 7;
-  // Carcasa del armario de baterías
-  b.part(0.22, () => { const [x, y, z] = boxSurface(BX, B0 + BH / 2, 0, BW, BH, BD); b.add(x, y, z, shell, 0.28 + (R() < 0.05 ? 0.4 : 0)); });
-  // Celdas: barras apiladas, llenas hasta LEVEL (brillan más arriba) y vacías por encima
-  b.part(0.26, () => { const k = Math.floor(R() * BARS), y = B0 + 0.12 + (k + 0.15 + R() * 0.7) * ((BH - 0.24) / BARS), full = (k + 0.5) / BARS < LEVEL; b.add(BX + rs(BW * 0.4), y, BD / 2 + 0.01 + rs(0.02), full ? lerpC(cell, cellHi, k / (BARS * LEVEL)) : empty, full ? 1.05 : 0.35); });
-  // Borne superior
-  b.part(0.03, () => { const a = R() * TAU, r = 0.18 * Math.sqrt(R()); b.add(BX + Math.cos(a) * r, B0 + BH + R() * 0.18, Math.sin(a) * r, term, 0.9); });
-  // Panel solar inclinado, con su rejilla
-  b.part(0.17, () => { const u = rs(0.85), v = rs(0.5), grid = Math.abs(((u + 2) * 3.2) % 1) < 0.08 || Math.abs(((v + 2) * 4) % 1) < 0.1; b.add(-1.35 + u, 0.75 + v * 0.75, v * 0.65, grid ? solLine : sol, grid ? 0.9 : 0.45); });
-  b.part(0.03, () => { const t = R(); b.add(-1.35 + rs(0.04), -1.4 + t * 1.9, rs(0.04), solLine, 0.4); });
-  // La marea: ola que recorre la base y sube hacia la batería; el color marca el precio
-  b.part(0.24, () => { const x = -2.5 + R() * 3.5, ph = x * 2.1, y = B0 + 0.18 + 0.22 * Math.sin(ph) + rs(0.03), z = rs(0.9) * (0.5 + 0.5 * R()); b.add(x, y, z, lerpC(cheap, dear, 0.5 + 0.5 * Math.sin(ph + 1.2)), 0.85); });
-  return b.done(() => { const x = -2.6 + R() * 4.6, z = rs(1.2); b.add(x, B0 - 0.05, z, empty, 0.25); });
+  const b = builder(n), steel = col('#8fa6b8'), shell = col('#8fe9dc'), term = col('#e6fbff'), sol = col('#3f6dff'), solLine = col('#b4ccff'), ground = col('#2a4f5a');
+  const G = -1.4, HX = 2.1, HZ = 1.05, roof = (z) => 1.5 + z * 0.32;
+  const BX = [-0.85, 0.25, 1.35], BW = 0.74, BD = 0.74, BH = 1.45, TOP = G + BH + 0.14;
+  const charge = (x, y, z, k, h, g) => b.add(x, y, z, { r: -2, g, b: k + Math.min(0.98, Math.max(0, h)) }, 1);
+  // Cable: baja del panel haciendo una curva y enlaza las tres baterías por los bornes
+  const bez = (t, p0, p1, p2, p3) => { const u = 1 - t; return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; };
+  const cable = (q) => {
+    if (q < 0.5) { const t = q / 0.5; return [bez(t, -1.85, -2.05, -0.95, BX[0]), bez(t, roof(0), -1.0, 1.5, TOP)]; }
+    const k = q < 0.75 ? 0 : 1, t = (q - 0.5 - k * 0.25) / 0.25;
+    return [BX[k] + (BX[k + 1] - BX[k]) * t, TOP + Math.sin(Math.PI * t) * 0.32];
+  };
+  // Panel: módulos con su rejilla y el canto del tejado
+  b.part(0.25, () => { const x = rs(HX), z = rs(HZ), line = Math.abs((((x + HX) / (2 * HX)) * 6) % 1 - 0.5) > 0.46 || Math.abs((((z + HZ) / (2 * HZ)) * 3) % 1 - 0.5) > 0.46; b.add(x, roof(z), z, line ? solLine : sol, line ? 1 : 0.85); });
+  b.part(0.05, () => { const e = R() < 0.67, sd = R() < 0.5 ? -1 : 1, x = e ? rs(HX) : sd * HX, z = e ? sd * HZ : rs(HZ); b.add(x, roof(z) - R() * 0.07, z, steel, 0.75); });
+  // Cuatro postes
+  b.part(0.07, () => { const x = (R() < 0.5 ? -1 : 1) * (HX - 0.12), z = (R() < 0.5 ? -1 : 1) * (HZ - 0.14); b.add(x + rs(0.035), G + R() * (roof(z) - G), z + rs(0.035), steel, 0.6); });
+  // Baterías: carcasa tenue, celdas por tramos en las cuatro caras y borne
+  b.part(0.07, () => { const k = Math.floor(R() * 3), [x, y, z] = boxSurface(BX[k], G + BH / 2, 0, BW, BH, BD); b.add(x, y, z, shell, 0.22); });
+  b.part(0.36, () => {
+    const k = Math.floor(R() * 3), bars = 7, j = Math.floor(R() * bars), h = (j + 0.14 + R() * 0.72) / bars, y = G + 0.06 + h * (BH - 0.12);
+    const f = Math.floor(R() * 4), u = rs(0.42), sd = f % 2 ? 0.5 : -0.5;
+    charge(BX[k] + (f < 2 ? u : sd) * BW, y, (f < 2 ? sd : u) * BD, k, (j + 0.5) / bars, 0.85);
+  });
+  b.part(0.02, () => { const k = Math.floor(R() * 3), a = R() * TAU, r = 0.11 * Math.sqrt(R()); b.add(BX[k] + Math.cos(a) * r, G + BH + R() * 0.14, Math.sin(a) * r, term, 0.5); });
+  // Cable con pulsos
+  b.part(0.13, () => { const q = R(), [x, y] = cable(q), a = R() * TAU, r = 0.035; b.add(x + Math.cos(a) * r, y + Math.sin(a) * r, rs(0.035), { r: -3, g: 1, b: q }, 1); });
+  return b.done(() => { const x = rs(HX + 0.2), z = rs(HZ + 0.2); b.add(x, G - 0.03, z, ground, 0.3); });
 }
 
 // ── 04 · poke-hub: repositorio de datasets (base de datos apilada + pokéballs orbitando)

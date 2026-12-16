@@ -1,6 +1,12 @@
 [build]
   publish = "."
 
+# Versión en inglés: /en y /en/<proyecto>
+[[redirects]]
+  from = "/en/*"
+  to = "/en/index.html"
+  status = 200
+
 # URLs limpias: cualquier ruta sin fichero propio sirve la página (el JS decide la vista)
 [[redirects]]
   from = "/*"

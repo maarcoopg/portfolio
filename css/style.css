@@ -36,6 +36,10 @@ a { color: inherit; text-decoration: none; }
 .soc { display: block; width: 28px; height: 28px; position: relative; }
 .soc canvas { position: absolute; left: -18px; top: -18px; width: 64px; height: 64px; pointer-events: none; }
 .social a { position: relative; color: var(--ink); }
+.lang { display: grid; place-items: center; min-width: 44px; height: 32px; padding: 0 12px; position: relative; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 999px; transition: border-color 0.3s, background 0.3s; }
+.lang::after { content: ''; position: absolute; inset: -7px -1px; } /* zona táctil de 44 px */
+.lang:hover { border-color: var(--ink); background: rgba(255, 255, 255, 0.04); }
 .pn-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.4s var(--ease); }
 .pn-links a:hover::after { transform: scaleX(1); transform-origin: left; }
 #coords { font-variant-numeric: tabular-nums; min-width: 30ch; text-align: right; }

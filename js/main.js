@@ -3,8 +3,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { PROJECTS } from './projects.js?v=20261215f';
-import { textShape, shelf, normalize } from './shapes.js?v=20261215f';
+import { projectsFor } from './projects.js?v=20261216a';
+import { langOf, idOf, pathFor } from './i18n/lang.js?v=20261216a';
+import { UI } from './i18n/ui.js?v=20261216a';
+import { textShape, shelf, normalize } from './shapes.js?v=20261216a';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,12 +14,14 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const small = Math.min(innerWidth, innerHeight) < 700;
 const N = small ? 15000 : 28000;
 const FOV = 40, CAMZ = 12;
+const LANG = langOf(location.pathname), T = UI[LANG], PROJECTS = projectsFor(LANG);
+const url = (id) => pathFor(LANG, id);
 
 // ── Interfaz (se construye aunque no haya WebGL)
 const slotsEl = $('#slots'), panel = $('#panel');
 PROJECTS.forEach((p, i) => {
   const b = document.createElement('a');
-  b.className = 'slot'; b.href = `/${p.id}`; b.style.setProperty('--accent', p.accent);
+  b.className = 'slot'; b.href = url(p.id); b.style.setProperty('--accent', p.accent);
   b.innerHTML = `<span class="slot-n">${String(i + 1).padStart(2, '0')}</span><span class="slot-t">${p.title}</span><span class="slot-k">${p.kind}</span>`;
   b.setAttribute('aria-label', `${p.title}: ${p.tagline}`);
   b.addEventListener('pointerenter', () => setHover(i));
@@ -37,11 +41,11 @@ function renderPanel(i) {
     <div class="pn-metrics" style="--i:3">${p.metrics.map(([v, l]) => `<div><strong>${v}</strong><span>${l}</span></div>`).join('')}</div>
     ${p.body.map((t, k) => `<p class="pn-body" style="--i:${4 + k}">${t}</p>`).join('')}
     <ul class="pn-stack" style="--i:6">${p.stack.map((s) => `<li>${s}</li>`).join('')}</ul>
-    <div class="pn-links" style="--i:7">${p.links.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('') || '<span class="pn-private">Código en repositorio de equipo</span>'}</div>
+    <div class="pn-links" style="--i:7">${p.links.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('') || '<span class="pn-private">${T.privateCode}</span>'}</div>
     <nav class="pn-nav" style="--i:8">
-      <a href="/${PROJECTS[(i + n - 1) % n].id}" aria-label="Proyecto anterior">← ${PROJECTS[(i + n - 1) % n].title}</a>
-      <a href="/" class="pn-back">Proyectos</a>
-      <a href="/${PROJECTS[(i + 1) % n].id}" aria-label="Proyecto siguiente">${PROJECTS[(i + 1) % n].title} →</a>
+      <a href="${url(PROJECTS[(i + n - 1) % n].id)}" aria-label="${T.prev}">← ${PROJECTS[(i + n - 1) % n].title}</a>
+      <a href="${url()}" class="pn-back">${T.projects}</a>
+      <a href="${url(PROJECTS[(i + 1) % n].id)}" aria-label="${T.next}">${PROJECTS[(i + 1) % n].title} →</a>
     </nav>`;
   panel.scrollTop = 0;
 }
@@ -57,10 +61,11 @@ try {
 const state = { mode: 'boot', project: -1, hover: -1 };
 let setHover = () => {};
 
-// ── Rutas limpias (/pulso-pvpc) con History API; el servidor sirve index.html para cualquier ruta
-const currentId = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, '');
-if (location.hash.startsWith('#/')) history.replaceState(null, '', '/' + location.hash.slice(2)); // enlaces antiguos con #
-if (currentId() && !PROJECTS.some((p) => p.id === currentId())) history.replaceState(null, '', '/');
+// ── Rutas limpias (/pulso-pvpc) con History API; el servidor sirve index.html (o en/index.html bajo /en) para cualquier ruta
+const currentId = () => idOf(decodeURIComponent(location.pathname));
+if (location.hash.startsWith('#/')) history.replaceState(null, '', url(location.hash.slice(2))); // enlaces antiguos con #
+if (currentId() && !PROJECTS.some((p) => p.id === currentId())) history.replaceState(null, '', url());
+if (location.pathname === '/en/') history.replaceState(null, '', url()); // Netlify puede añadir la barra final
 const listeners = [];
 function onNavigate(fn) { listeners.push(fn); }
 function go(path) {
@@ -69,8 +74,24 @@ function go(path) {
   listeners.forEach((fn) => fn());
 }
 addEventListener('popstate', () => listeners.forEach((fn) => fn()));
+
+// ── Cambio de idioma: enlace normal (carga el otro HTML) que apunta siempre a esta misma página
+const langLink = $('#lang'), SWITCH = 'cambio-idioma';
+function syncLang() {
+  langLink.setAttribute('href', pathFor(LANG === 'en' ? 'es' : 'en', currentId()));
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => {
+    l.href = 'https://maarcoopg.es' + pathFor(l.hreflang === 'en' ? 'en' : 'es', currentId());
+  });
+}
+onNavigate(syncLang);
+syncLang();
+// al cambiar de idioma no se repite la espera larga de la portada
+let switched = false;
+try { switched = sessionStorage.getItem(SWITCH) === '1'; sessionStorage.removeItem(SWITCH); } catch { /* sin almacenamiento */ }
+langLink.addEventListener('click', () => { try { if (state.mode !== 'intro') sessionStorage.setItem(SWITCH, '1'); } catch { /* sin almacenamiento */ } });
+
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="/"]');
+  const a = e.target.closest('a[href^="/"]:not([hreflang])');
   if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
   e.preventDefault();
   go(a.getAttribute('href'));
@@ -301,13 +322,13 @@ async function start() {
     } else {
       if (state.mode === 'shelf') return;
       state.mode = 'shelf'; state.project = -1;
-      document.title = 'Marco Padilla Gómez · Proyectos';
+      document.title = T.homeTitle;
       morphTo(getShelf(), state.mode === 'intro' ? 2.6 : 2.2);
     }
     document.body.classList.toggle('mode-project', state.mode === 'project');
     document.body.classList.toggle('mode-shelf', state.mode === 'shelf');
     document.body.classList.remove('mode-intro');
-    $('#state').textContent = state.mode === 'project' ? `PROYECTO ${String(i + 1).padStart(2, '0')} · ${PROJECTS[i].title.toUpperCase()}` : `${String(PROJECTS.length).padStart(2, '0')} PROYECTOS`;
+    $('#state').textContent = state.mode === 'project' ? `${T.stateProject} ${String(i + 1).padStart(2, '0')} · ${PROJECTS[i].title.toUpperCase()}` : `${String(PROJECTS.length).padStart(2, '0')} ${T.stateProjects}`;
     frame();
   }
   const enter = () => { if (state.mode === 'intro') route(); };
@@ -317,9 +338,9 @@ async function start() {
     if (state.mode === 'intro' && ['Enter', ' ', 'ArrowDown'].includes(e.key)) enter();
     if (state.mode !== 'project') return;
     const n = PROJECTS.length;
-    if (e.key === 'Escape') go('/');
-    if (e.key === 'ArrowRight') go(`/${PROJECTS[(state.project + 1) % n].id}`);
-    if (e.key === 'ArrowLeft') go(`/${PROJECTS[(state.project + n - 1) % n].id}`);
+    if (e.key === 'Escape') go(url());
+    if (e.key === 'ArrowRight') go(url(PROJECTS[(state.project + 1) % n].id));
+    if (e.key === 'ArrowLeft') go(url(PROJECTS[(state.project + n - 1) % n].id));
   });
   onNavigate(() => { if (state.mode !== 'intro') route(); });
 
@@ -406,7 +427,7 @@ async function start() {
       ray.setFromCamera(ndc, camera);
       plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(tmp).negate(), group.position);
       if (ray.ray.intersectPlane(plane, hit)) { group.worldToLocal(hit); uni.uMouse.value.lerp(hit, Math.min(1, dt * 14)); }
-      if (coords) coords.textContent = `x ${hit.x >= 0 ? '+' : '−'}${Math.abs(hit.x).toFixed(2)}  y ${hit.y >= 0 ? '+' : '−'}${Math.abs(hit.y).toFixed(2)}  ·  ${N.toLocaleString('es-ES')} partículas`;
+      if (coords) coords.textContent = `x ${hit.x >= 0 ? '+' : '−'}${Math.abs(hit.x).toFixed(2)}  y ${hit.y >= 0 ? '+' : '−'}${Math.abs(hit.y).toFixed(2)}  ·  ${N.toLocaleString(T.locale)} ${T.particles}`;
     }
     placeSlots();
     composer.render();
@@ -426,5 +447,5 @@ async function start() {
   tick();
   morphTo(nameShape, 2.4);
   const hasDeep = PROJECTS.some((q) => q.id === currentId());
-  setTimeout(enter, hasDeep ? 1200 : 5200);
+  setTimeout(enter, hasDeep || switched ? 1200 : 5200);
 }

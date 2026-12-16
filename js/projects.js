@@ -1,5 +1,6 @@
-// Contenido de cada proyecto. Solo proyectos públicos.
-import { pulso, vigia, marea, trading, calle, graph } from './shapes.js?v=20261215f';
+// Contenido de cada proyecto (textos en español; el inglés, en i18n/projects.en.js). Solo proyectos públicos.
+import { pulso, vigia, marea, trading, calle, graph } from './shapes.js?v=20261216a';
+import { PROJECTS_EN } from './i18n/projects.en.js?v=20261216a';
 
 export const PROJECTS = [
   {
@@ -81,3 +82,5 @@ export const PROJECTS = [
     links: [['Código', 'https://github.com/maarcoopg/trabajo-twitch-relacional']],
   },
 ];
+
+export const projectsFor = (lang) => (lang === 'en' ? PROJECTS.map((p) => ({ ...p, ...PROJECTS_EN[p.id] })) : PROJECTS);

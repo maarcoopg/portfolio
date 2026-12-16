@@ -9,6 +9,7 @@ Web personal con mis proyectos públicos, presentados en 3D con partículas. Al 
 - Las formas se generan por código (`js/shapes.js`): superficies de revolución, curvas paramétricas, grafos y texto muestreado desde un canvas.
 - Postprocesado: bloom a media resolución en móvil, aberración cromática que se dispara durante la transición y compresión suave de las luces altas.
 - Cada proyecto tiene su propia dirección limpia (`/pulso-pvpc`, `/vigia`, `/collacion`…), navegación con teclado (← → y Esc) y respeta `prefers-reduced-motion`.
+- Español en las rutas de siempre e inglés bajo `/en` (`/en/vigia`…). La URL decide el idioma. Los textos en inglés están en `en/index.html`, `js/i18n/ui.js` y `js/i18n/projects.en.js`.
 
 ## Ejecutar en local
 
@@ -17,3 +18,11 @@ npx netlify-cli dev --dir .
 ```
 
 (usa la regla de `netlify.toml` para que las rutas como `/marea` funcionen también en local).
+
+## Pruebas
+
+```bash
+node --test tests/i18n.test.mjs
+```
+
+Fallan si a la versión inglesa le falta algún texto o si los dos HTML dejan de tener la misma estructura.

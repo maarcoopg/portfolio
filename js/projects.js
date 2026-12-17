@@ -1,6 +1,6 @@
 // Contenido de cada proyecto (textos en español; el inglés, en i18n/projects.en.js). Solo proyectos públicos.
-import { pulso, vigia, marea, trading, calle, graph } from './shapes.js?v=20261216a';
-import { PROJECTS_EN } from './i18n/projects.en.js?v=20261216a';
+import { pulso, vigia, marea, trading, calle, graph } from './shapes.js?v=20261217a';
+import { PROJECTS_EN } from './i18n/projects.en.js?v=20261217a';
 
 export const PROJECTS = [
   {
@@ -40,7 +40,7 @@ export const PROJECTS = [
     ],
     metrics: [['14,10 €', 'ahorro medio al día frente a la mejor regla simple en el examen de 2026 (cliente simulado)'], ['−40 %', 'coste de energía frente a esa regla en 343 días'], ['1', 'solo intento de examen, con el modelo congelado antes']],
     stack: ['Python', 'Pyomo', 'HiGHS', 'LightGBM', 'GitHub Actions', 'React', 'three.js'],
-    links: [['Ver la web', 'https://marea-ems.netlify.app']],
+    links: [['Ver la web', 'https://marea-ems.netlify.app'], ['Código', 'https://github.com/maarcoopg/marea']],
   },
   {
     id: 'tfg-finbert', gen: trading, accent: '#3dff9a',

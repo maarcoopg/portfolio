@@ -32,7 +32,7 @@ export const PROJECTS_EN = {
       'It is evaluated in euros against the best simple rule, under a protocol designed to prevent self-deception: the model was designed on 2024 and 2025 (€8.45 saved per day) and tested only once, on 2026. From January 2027 there will be plans sealed every day with an independent timestamp before the outcome is known.',
     ],
     metrics: [['€14.10', 'average daily saving against the best simple rule in the 2026 final test (simulated customer)'], ['−40%', 'energy cost against that rule over 343 days'], ['1', 'single attempt at the final test, with the model frozen beforehand']],
-    links: [['Visit website', 'https://marea-ems.netlify.app/en']],
+    links: [['Visit website', 'https://marea-ems.netlify.app/en'], ['Code', 'https://github.com/maarcoopg/marea']],
   },
   'tfg-finbert': {
     kind: 'Machine Learning · NLP', year: 'Final-year project',

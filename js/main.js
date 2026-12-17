@@ -3,10 +3,10 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { projectsFor } from './projects.js?v=20261216a';
-import { langOf, idOf, pathFor } from './i18n/lang.js?v=20261216a';
-import { UI } from './i18n/ui.js?v=20261216a';
-import { textShape, shelf, normalize } from './shapes.js?v=20261216a';
+import { projectsFor } from './projects.js?v=20261217a';
+import { langOf, idOf, pathFor } from './i18n/lang.js?v=20261217a';
+import { UI } from './i18n/ui.js?v=20261217a';
+import { textShape, shelf, normalize } from './shapes.js?v=20261217a';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
